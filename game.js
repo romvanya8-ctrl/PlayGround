@@ -225,4 +225,52 @@
   setHp('player', state.playerHp)
   setHp('enemy', state.enemyHp)
   refreshControls()
+
+  // Atmospheric lighting: lightweight particles with no external assets.
+  const canvas = $('#weatherCanvas')
+  const context = canvas && canvas.getContext('2d')
+  let particles = []
+  function resizeWeather() {
+    if (!canvas || !context) return
+    const rect = canvas.getBoundingClientRect()
+    const scale = Math.min(window.devicePixelRatio || 1, 2)
+    canvas.width = Math.max(1, Math.round(rect.width * scale))
+    canvas.height = Math.max(1, Math.round(rect.height * scale))
+    context.setTransform(scale, 0, 0, scale, 0, 0)
+    const count = Math.max(18, Math.min(48, Math.round(rect.width / 24)))
+    particles = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * rect.width,
+      y: Math.random() * rect.height,
+      r: .6 + Math.random() * 1.8,
+      vx: -.08 + Math.random() * .18,
+      vy: -.14 - Math.random() * .24,
+      phase: Math.random() * Math.PI * 2,
+      warm: i % 5 === 0,
+    }))
+  }
+  function drawWeather(time = 0) {
+    if (!canvas || !context) return
+    const rect = canvas.getBoundingClientRect()
+    context.clearRect(0, 0, rect.width, rect.height)
+    for (const p of particles) {
+      p.x += p.vx + Math.sin(time * .0005 + p.phase) * .08
+      p.y += p.vy
+      if (p.y < -8) { p.y = rect.height + 8; p.x = Math.random() * rect.width }
+      if (p.x < -8) p.x = rect.width + 8
+      if (p.x > rect.width + 8) p.x = -8
+      context.beginPath()
+      context.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+      context.fillStyle = p.warm ? 'rgba(255, 232, 166, .72)' : 'rgba(226, 249, 201, .48)' 
+      context.shadowBlur = p.warm ? 8 : 4
+      context.shadowColor = p.warm ? '#ffe4a0' : '#dff4bc'
+      context.fill()
+    }
+    context.shadowBlur = 0
+    window.requestAnimationFrame(drawWeather)
+  }
+  if (canvas) {
+    resizeWeather()
+    window.addEventListener('resize', resizeWeather)
+    window.requestAnimationFrame(drawWeather)
+  }
 })()
