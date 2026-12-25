@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Metro Heat</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,sans-serif}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#071016}body{display:grid;place-items:center}canvas{display:block;width:100vw;height:100vh;touch-action:none}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:20px;left:24px;text-shadow:0 2px 8px #000}.brand h1{margin:0;font-size:20px;letter-spacing:.12em}.brand small{color:#9fb3b9}.stats{position:absolute;top:20px;right:24px;text-align:right}.wanted{color:#ffbf3f;font-size:17px;letter-spacing:.12em}.cash{color:#67e5a2;font-size:22px;font-weight:800}.health{position:absolute;left:24px;bottom:24px;width:210px;height:12px;border:2px solid #0b1215;background:#222;border-radius:8px;overflow:hidden}.health i{display:block;height:100%;background:linear-gradient(90deg,#ff5252,#70df84);transition:width .15s}.mission{position:absolute;left:24px;bottom:48px;padding:8px 12px;background:rgba(4,10,13,.72);border-left:3px solid #ffca55;border-radius:3px;font-size:13px}.controls{position:absolute;right:18px;bottom:18px;display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:54px 54px;gap:6px}.controls button{pointer-events:auto;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(8,16,20,.72);color:#fff;font-size:20px;font-weight:800;touch-action:none}.controls button:nth-child(1){grid-column:2}.controls button:nth-child(2){grid-column:1;grid-row:2}.controls button:nth-child(3){grid-column:2;grid-row:2}.controls button:nth-child(4){grid-column:3;grid-row:2}.controls button:active{background:#3a7180}.start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(35,82,91,.52),rgba(3,8,11,.94));pointer-events:auto}.start.hidden{display:none}.panel{text-align:center;padding:32px;border:1px solid rgba(255,255,255,.12);background:rgba(5,12,15,.88);border-radius:12px;box-shadow:0 20px 80px #000}.panel h2{margin:0 0 8px;font-size:42px;font-style:italic}.panel p{color:#b9c8cb}.panel button{border:0;border-radius:6px;padding:12px 28px;background:#e4b84b;color:#172025;font-weight:900;cursor:pointer}@media(max-width:700px){.brand{top:12px;left:12px}.brand h1{font-size:15px}.stats{top:12px;right:12px}.mission{left:12px;bottom:42px;font-size:11px}.health{left:12px;bottom:18px;width:150px}.controls{right:8px;bottom:8px;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="brand"><h1>METRO HEAT</h1><small>DUSK DISTRICT</small></div>
+    <div class="stats"><div class="wanted" id="wanted">★ ★ ★ ☆ ☆</div><div class="cash" id="cash">$000250</div></div>
+    <div class="mission" id="mission">Collect the packages</div>
+    <div class="health"><i id="health"></i></div>
+    <div class="controls" aria-label="Touch controls">
+      <button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
+    </div>
+  </div>
+  <div class="start" id="start"><div class="panel"><h2>METRO HEAT</h2><p>Find 5 packages. Avoid the patrol cars.</p><button id="play">START ENGINE</button></div></div>
+  <script>
+  (()=>{
+    const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+    let W,H,DPR,keys={},running=false,health=100,cash=250,score=0,last=0,shake=0;
+    const world={w:2600,h:1800};
+    const player={x:1300,y:900,a:0,vx:0,vy:0,r:15};
+    const keysDown=new Set();
+    const cars=[]; for(let i=0;i<7;i++)cars.push({x:300+i*300,y:300+(i%3)*480,a:i*.8,r:18,phase:i});
+    const packages=[]; for(let i=0;i<5;i++)packages.push({x:380+i*430,y:430+(i%2)*620,got:false});
+    function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}
+    addEventListener('resize',resize);resize();
+    addEventListener('keydown',e=>{keys[e.key]=true;keysDown.add(e.key);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+    addEventListener('keyup',e=>{keys[e.key]=false;keysDown.delete(e.key)});
+    document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off)});
+    document.getElementById('play').addEventListener('click',()=>{document.getElementById('start').classList.add('hidden');running=true;last=performance.now();requestAnimationFrame(loop)});
+    function roadRect(x,y,w,h){ctx.fillStyle='#26343a';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#c7ad61';ctx.lineWidth=2;ctx.setLineDash([24,20]);ctx.strokeRect(x+10,y+10,w-20,h-20);ctx.setLineDash([])}
+    function drawWorld(){
+      ctx.fillStyle='#14271f';ctx.fillRect(-world.w,-world.w,world.w*3,world.w*3);
+      for(let x=-200;x<world.w;x+=400)for(let y=-200;y<world.h;y+=400){ctx.fillStyle=((x+y)/400)%2?'#1a3027':'#193027';ctx.fillRect(x,y,340,340);ctx.fillStyle='#1f3b2e';ctx.fillRect(x+35,y+35,270,270)}
+      for(let x=140;x<world.w;x+=500)roadRect(x,0,110,world.h);
+      for(let y=120;y<world.h;y+=480)roadRect(0,y,world.w,120);
+      ctx.fillStyle='#75b1a1';for(let i=0;i<35;i++){let x=(i*137)%world.w,y=(i*263)%world.h;ctx.beginPath();ctx.arc(x,y,12+(i%4)*4,0,Math.PI*2);ctx.fill()}
+    }
+    function drawCar(c,police=false){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.fillStyle=police?'#d9edf2':'#d44b43';ctx.fillRect(-22,-12,44,24);ctx.fillStyle='#122b35';ctx.fillRect(-5,-10,16,20);ctx.fillStyle='#111';ctx.fillRect(-18,-15,9,4);ctx.fillRect(10,-15,9,4);ctx.fillRect(-18,11,9,4);ctx.fillRect(10,11,9,4);ctx.restore()}
+    function update(dt){
+      let accel=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0);let turn=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+      player.a+=turn*2.2*dt*(0.35+Math.abs(player.vx+player.vy)*.01);if(accel){player.vx+=Math.cos(player.a)*260*accel*dt;player.vy+=Math.sin(player.a)*260*accel*dt}player.vx*=Math.pow(.985,dt*60);player.vy*=Math.pow(.985,dt*60);player.x+=player.vx*dt;player.y+=player.vy*dt;player.x=Math.max(35,Math.min(world.w-35,player.x));player.y=Math.max(35,Math.min(world.h-35,player.y));
+      cars.forEach((c,i)=>{c.phase+=dt;c.a+=Math.sin(c.phase*.7+i)*dt*.35;c.x+=Math.cos(c.a)*55*dt;c.y+=Math.sin(c.a)*55*dt;if(c.x<40||c.x>world.w-40||c.y<40||c.y>world.h-40)c.a+=Math.PI*.9;c.x=Math.max(30,Math.min(world.w-30,c.x));c.y=Math.max(30,Math.min(world.h-30,c.y));if(Math.hypot(c.x-player.x,c.y-player.y)<34){health-=28*dt;shake=8;if(health<=0){health=100;cash=Math.max(0,cash-100);player.x=1300;player.y=900}}});
+      packages.forEach(p=>{if(!p.got&&Math.hypot(p.x-player.x,p.y-player.y)<35){p.got=true;score++;cash+=100;document.getElementById('mission').textContent=score===5?'Escape complete — all packages secured!':`${5-score} package${5-score===1?'':'s'} remaining`}});
+      document.getElementById('health').style.width=health+'%';document.getElementById('cash').textContent='$'+String(cash).padStart(6,'0');let wanted=score>=5?5:Math.min(5,1+Math.floor(score*.8));document.getElementById('wanted').textContent='★ '.repeat(wanted)+'☆ '.repeat(5-wanted);
+    }
+    function loop(now){if(!running)return;let dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.save();let sx=shake?((Math.random()-.5)*shake):0,sy=shake?((Math.random()-.5)*shake):0;shake*=.85;ctx.translate(W/2-player.x+sx,H/2-player.y+sy);drawWorld();packages.forEach(p=>{if(!p.got){ctx.fillStyle='#ffc84b';ctx.fillRect(p.x-10,p.y-10,20,20);ctx.fillStyle='#fff5c8';ctx.fillRect(p.x-7,p.y-7,14,14)}});cars.forEach((c,i)=>drawCar(c,i===0));drawCar(player,false);ctx.restore();requestAnimationFrame(loop)}
+  })();
+  </script>
+</body>
+</html>
