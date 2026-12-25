@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>Aetherbound — Wild Encounter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell" aria-label="Aetherbound battle game">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Aetherbound home"><span class="brand-mark">✦</span><span>AETHER<span class="brand-light">BOUND</span></span></a>
+      <div class="location"><span class="location-dot"></span> WILDSHORE MEADOW <span class="location-divider">/</span> ROUTE 04</div>
+      <div class="trainer"><span class="trainer-level">LV 08</span><span class="trainer-avatar">✧</span><span class="trainer-name">NOVA</span></div>
+    </header>
+
+    <section class="battle-scene" aria-label="Battle field">
+      <div class="scene-sky"></div><div class="sun-glow"></div>
+      <div class="scene-cloud cloud-one"></div><div class="scene-cloud cloud-two"></div>
+      <div class="distant-hill hill-one"></div><div class="distant-hill hill-two"></div>
+      <div class="scene-tree tree-left"><i></i><b></b><em></em></div><div class="scene-tree tree-right"><i></i><b></b><em></em></div>
+      <div class="meadow"></div><div class="battle-platform enemy-platform"></div><div class="battle-platform player-platform"></div>
+      <div class="battle-hud enemy-hud" id="enemyHud">
+        <div class="hud-name-row"><span class="creature-name" id="enemyName">Mossprout</span><span class="level-label">LV <b id="enemyLevel">06</b></span><span class="type-pill grass" id="enemyType">LEAF</span></div>
+        <div class="hp-track"><span class="hp-fill enemy-fill" id="enemyHpFill"></span></div>
+        <div class="hp-numbers"><span>VITALITY</span><span id="enemyHpText">34 / 34</span></div>
+      </div>
+      <div class="creature enemy-creature" id="enemyCreature" aria-label="Mossprout, a wild leaf creature">
+        <svg class="monster-art moss-art" viewBox="0 0 240 220" role="img" aria-label="Mossprout">
+          <ellipse cx="121" cy="199" rx="71" ry="12" fill="#48664c" opacity=".28"/>
+          <path d="M121 44C97 19 56 18 35 35c-2 35 20 57 54 53-14-18-18-31-18-43 17 8 28 17 37 34 9-17 20-26 37-34 0 12-4 25-18 43 34 4 56-18 54-53-21-17-62-16-85 9z" fill="#7dc890" stroke="#3c8b6d" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M62 38c24 0 43 12 59 36C109 57 93 47 69 46zM181 38c-24 0-43 12-59 36 12-17 28-27 52-28z" fill="#b6e49b" opacity=".85"/>
+          <path d="M71 94c5-17 26-27 50-27s45 10 50 27l10 55c5 24-17 39-60 39s-65-15-60-39z" fill="#e9d79b" stroke="#598b68" stroke-width="5"/>
+          <path d="M72 119c16 8 30 11 49 11s33-3 49-11l4 28c-17 7-34 10-53 10s-36-3-53-10z" fill="#87c493"/>
+          <path d="M88 159c9 8 19 11 33 11s24-3 33-11" fill="none" stroke="#578266" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="98" cy="111" rx="6" ry="9" fill="#264c49"/><ellipse cx="144" cy="111" rx="6" ry="9" fill="#264c49"/>
+          <circle cx="100" cy="108" r="2" fill="#fff"/><circle cx="146" cy="108" r="2" fill="#fff"/>
+          <path d="M72 182c-11 6-20 9-29 8M168 182c11 6 20 9 29 8" stroke="#598b68" stroke-width="8" stroke-linecap="round"/>
+          <path d="M110 91l11-9 11 9" fill="none" stroke="#f4e4a8" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <span class="sparkle sparkle-a">✦</span><span class="sparkle sparkle-b">✧</span>
+      </div>
+      <div class="battle-hud player-hud">
+        <div class="hud-name-row"><span class="creature-name">Cindercub</span><span class="level-label">LV <b>08</b></span><span class="type-pill fire">EMBER</span></div>
+        <div class="hp-track"><span class="hp-fill player-fill" id="playerHpFill"></span></div>
+        <div class="hp-numbers"><span>VITALITY</span><span id="playerHpText">42 / 42</span></div>
+        <div class="xp-track"><span id="xpFill"></span></div>
+      </div>
+      <div class="creature player-creature" id="playerCreature" aria-label="Cindercub, your ember creature">
+        <svg class="monster-art ember-art" viewBox="0 0 260 250" role="img" aria-label="Cindercub">
+          <ellipse cx="132" cy="227" rx="79" ry="13" fill="#53483c" opacity=".28"/>
+          <path d="M79 176c-38 8-46-22-37-43 6 19 20 22 35 18-21-18-15-44 7-53-12 25 0 38 17 42z" fill="#ed814e" stroke="#9b5549" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M74 161c-14-1-23-8-26-18 12 8 21 7 31 4z" fill="#ffd47c"/>
+          <path d="M90 111 78 49c-2-11 7-17 16-9l41 37z" fill="#dd865a" stroke="#9b5549" stroke-width="5" stroke-linejoin="round"/>
+          <path d="m151 77 39-38c8-8 18-2 16 9l-12 63z" fill="#dd865a" stroke="#9b5549" stroke-width="5" stroke-linejoin="round"/>
+          <path d="m91 86-6-31 25 22zM166 77l25-24-7 34z" fill="#f2b4a0"/>
+          <path d="M69 130c0-43 27-69 67-69s67 26 67 69v49c0 25-25 39-67 39s-67-14-67-39z" fill="#e9a86a" stroke="#9b5549" stroke-width="5"/>
+          <path d="M68 144c17 8 40 12 68 12s51-4 68-12v35c-19 8-42 12-68 12s-49-4-68-12z" fill="#f5d49a"/>
+          <path d="M82 187c-1 18 3 28 18 28 12 0 17-9 17-20v-10M146 185v10c0 11 5 20 17 20 15 0 19-10 18-28" fill="#df9462" stroke="#9b5549" stroke-width="5"/>
+          <ellipse cx="104" cy="122" rx="7" ry="10" fill="#513b42"/><ellipse cx="168" cy="122" rx="7" ry="10" fill="#513b42"/>
+          <circle cx="106" cy="119" r="2.5" fill="#fff"/><circle cx="170" cy="119" r="2.5" fill="#fff"/>
+          <path d="M124 137q8-8 16 0-8 10-16 0" fill="#8f5550"/>
+          <path d="M119 148q13 13 26 0" fill="none" stroke="#9b5549" stroke-width="4" stroke-linecap="round"/>
+          <path d="M125 70c-2-13 6-18 11-33 5 15 13 20 10 33" fill="#ffcf70" stroke="#d98556" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M104 84c9-9 18-12 31-12M168 84c-9-9-18-12-31-12" fill="none" stroke="#f5d49a" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <span class="flame flame-one">✦</span><span class="flame flame-two">✧</span>
+      </div>
+      <div class="scene-caption"><span class="turn-indicator" id="turnIndicator">YOUR TURN</span><span id="battleRound">ENCOUNTER 01</span></div>
+      <div class="scene-grain"></div>
+    </section>
+
+    <section class="battle-console" aria-label="Battle controls">
+      <div class="battle-message" aria-live="polite"><span class="message-icon" id="messageIcon">✧</span><p id="battleMessage">A wild <strong>Mossprout</strong> appeared!</p><span class="message-caret">▾</span></div>
+      <div class="console-bottom">
+        <div class="action-area" id="actionArea">
+          <div class="action-heading"><span>CHOOSE YOUR MOVE</span><span class="keyboard-hint">PRESS <b>1</b> — <b>4</b></span></div>
+          <div class="move-grid">
+            <button class="move-card fire-move" data-move="flare" aria-label="Use Sunflare, fire damage 14, accuracy 95 percent"><span class="move-number">01</span><span class="move-icon">☼</span><span class="move-info"><b>Sunflare</b><small>EMBER <i>·</i> POWER 14</small></span><span class="move-uses">8<span>/8</span></span></button>
+            <button class="move-card leaf-move" data-move="pounce" aria-label="Use Quick Pounce, normal damage 9, accuracy 100 percent"><span class="move-number">02</span><span class="move-icon">➶</span><span class="move-info"><b>Quick Pounce</b><small>STRIKE <i>·</i> POWER 9</small></span><span class="move-uses">12<span>/12</span></span></button>
+            <button class="move-card wind-move" data-move="spark" aria-label="Use Cinder Spark, fire damage 11, accuracy 100 percent"><span class="move-number">03</span><span class="move-icon">ϟ</span><span class="move-info"><b>Cinder Spark</b><small>EMBER <i>·</i> POWER 11</small></span><span class="move-uses">10<span>/10</span></span></button>
+            <button class="move-card calm-move" data-move="focus" aria-label="Use Focus, restore 5 health"><span class="move-number">04</span><span class="move-icon">✧</span><span class="move-info"><b>Steady Focus</b><small>RESTORE <i>·</i> HEAL 5</small></span><span class="move-uses">6<span>/6</span></span></button>
+          </div>
+        </div>
+        <aside class="side-actions">
+          <div class="side-label">FIELD KIT <span>✦</span></div>
+          <button class="item-button" id="potionButton"><span class="item-symbol potion-symbol">✚</span><span><b>Sunberry</b><small>HEAL 12 HP</small></span><span class="item-count" id="potionCount">× 2</span></button>
+          <button class="item-button capture-button" id="captureButton"><span class="item-symbol orb-symbol">◉</span><span><b>Wild orb</b><small>ATTEMPT CAPTURE</small></span><span class="item-count" id="orbCount">× 1</span></button>
+          <button class="run-button" id="runButton"><span>↗</span> RETREAT <span class="run-arrow">→</span></button>
+        </aside>
+      </div>
+      <footer class="console-footer"><span><i class="status-dot"></i> FIELD LINK STABLE</span><span>WILDSHORE RESEARCH EXPEDITION <b>•</b> 2026</span><span>BUILD 01.04 <b>◇</b></span></footer>
+    </section>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="modal-backdrop" id="modal" hidden><div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><span class="result-star">✦</span><p class="result-kicker">ENCOUNTER COMPLETE</p><h2 id="resultTitle">Wild encounter cleared</h2><p id="resultText"></p><div class="reward-line"><span>FIELD RESEARCH</span><b>+ 120 XP</b></div><button id="againButton">FIND ANOTHER ENCOUNTER <span>→</span></button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
