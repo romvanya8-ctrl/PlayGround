@@ -40,17 +40,29 @@ function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=inn
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')act()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 canvas.addEventListener('mousemove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.down=true});canvas.addEventListener('mouseleave',()=>pointer.down=false);canvas.addEventListener('touchstart',e=>{e.preventTouch;}, {passive:false});
 function worldToScreen(x,y){return{x:x-camX,y:y-camY}}
-function drawRoads(){ctx.fillStyle='#2f4f3d';ctx.fillRect(0,0,world.w,world.h);
- // ocean edge
- ctx.fillStyle='#42aeb1';ctx.fillRect(0,0,90,world.h);ctx.fillStyle='#9ae1d7';ctx.fillRect(78,0,12,world.h);
- ctx.fillStyle='#292f33';for(let x=80;x<world.w;x+=360)ctx.fillRect(x,0,150,world.h);for(let y=100;y<world.h;y+=360)ctx.fillRect(0,y,world.w,150);
- ctx.fillStyle='#d9c56f';ctx.globalAlpha=.38;for(let x=80;x<world.w;x+=360){for(let y=0;y<world.h;y+=42)ctx.fillRect(x+72,y,5,20)}for(let y=100;y<world.h;y+=360){for(let x=0;x<world.w;x+=42)ctx.fillRect(x,y+72,20,5)}ctx.globalAlpha=1;
- // crosswalks
- ctx.fillStyle='#d7ddd3';ctx.globalAlpha=.8;for(let x=80;x<world.w;x+=360)for(let y=100;y<world.h;y+=360){for(let i=0;i<5;i++)ctx.fillRect(x-4+i*14,y+145,8,26)}ctx.globalAlpha=1;
+function drawRoads(){
+ const sky=ctx.createLinearGradient(0,0,0,world.h);sky.addColorStop(0,'#8ce0df');sky.addColorStop(.55,'#61b0a5');sky.addColorStop(1,'#315c43');ctx.fillStyle=sky;ctx.fillRect(0,0,world.w,world.h);
+ // ocean edge and coastal glow
+ let ocean=ctx.createLinearGradient(0,0,90,0);ocean.addColorStop(0,'#137fa0');ocean.addColorStop(.75,'#35a9b7');ocean.addColorStop(1,'#72d5ce');ctx.fillStyle=ocean;ctx.fillRect(0,0,90,world.h);ctx.fillStyle='#c8fff1';ctx.globalAlpha=.38;ctx.fillRect(84,0,7,world.h);ctx.globalAlpha=1;
+ ctx.fillStyle='#242a2d';for(let x=80;x<world.w;x+=360)ctx.fillRect(x,0,150,world.h);for(let y=100;y<world.h;y+=360)ctx.fillRect(0,y,world.w,150);
+ // asphalt texture and light
+ ctx.globalAlpha=.12;ctx.fillStyle='#b9c6c5';for(let i=0;i<1800;i++){let x=(i*73)%world.w,y=(i*137)%world.h;ctx.fillRect(x,y,1+((i%3)),1)}ctx.globalAlpha=1;
+ ctx.fillStyle='#d9c56f';ctx.globalAlpha=.42;for(let x=80;x<world.w;x+=360){for(let y=0;y<world.h;y+=42)ctx.fillRect(x+72,y,5,20)}for(let y=100;y<world.h;y+=360){for(let x=0;x<world.w;x+=42)ctx.fillRect(x,y+72,20,5)}ctx.globalAlpha=1;
+ ctx.fillStyle='#dde4df';ctx.globalAlpha=.82;for(let x=80;x<world.w;x+=360)for(let y=100;y<world.h;y+=360){for(let i=0;i<5;i++)ctx.fillRect(x-4+i*14,y+145,8,26)}ctx.globalAlpha=1;
+ // sunlight pools
+ ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.09;ctx.fillStyle='#fff5c4';ctx.fillRect(650,0,420,world.h);ctx.restore();
 }
 function shadow(x,y,w,h){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+w*.55,y+h*.72,w*.55,h*.42,0,0,Math.PI*2);ctx.fill()}
-function drawBuilding(b){let p=worldToScreen(b.x,b.y);if(p.x>W+300||p.y>H+300||p.x+b.w<-300||p.y+b.h<-300)return;ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(p.x+15,p.y+18,b.w,b.h);ctx.fillStyle=b.c;ctx.fillRect(p.x,p.y,b.w,b.h);ctx.fillStyle='#4c6570';ctx.fillRect(p.x,p.y,b.w,12);ctx.fillStyle='rgba(255,255,255,.22)';for(let yy=p.y+30;yy<p.y+b.h-12;yy+=38)for(let xx=p.x+18;xx<p.x+b.w-10;xx+=34){ctx.fillRect(xx,yy,19,20)}
- if(b.store){ctx.fillStyle=b.store==='bank'?'#243d4a':'#7e3f51';ctx.fillRect(p.x,p.y+b.h*.55,b.w,55);ctx.fillStyle='#cfe3e2';ctx.fillRect(p.x+12,p.y+b.h*.58,b.w-24,34);ctx.fillStyle='#fff';ctx.font='900 16px Arial';ctx.textAlign='center';ctx.fillText(b.name,p.x+b.w/2,p.y+b.h*.78)}
+function drawBuilding(b){let p=worldToScreen(b.x,b.y);if(p.x>W+300||p.y>H+300||p.x+b.w<-300||p.y+b.h<-300)return;
+ // soft contact shadow
+ ctx.fillStyle='rgba(4,18,24,.28)';ctx.beginPath();ctx.ellipse(p.x+b.w*.58,p.y+b.h+12,b.w*.58,30,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(p.x+18,p.y+20,b.w,b.h);
+ let wall=ctx.createLinearGradient(p.x,p.y,p.x+b.w,p.y+b.h);wall.addColorStop(0,b.c);wall.addColorStop(.55,'#c8d1c7');wall.addColorStop(1,'#7d9698');ctx.fillStyle=wall;ctx.fillRect(p.x,p.y,b.w,b.h);
+ // warm sun edge and cool shadow side
+ ctx.fillStyle='rgba(255,238,174,.38)';ctx.fillRect(p.x,p.y,b.w,8);ctx.fillStyle='rgba(20,54,65,.18)';ctx.fillRect(p.x+b.w-16,p.y,16,b.h);
+ ctx.fillStyle='#4c6570';ctx.fillRect(p.x,p.y,b.w,12);
+ ctx.fillStyle='rgba(255,255,255,.22)';for(let yy=p.y+30;yy<p.y+b.h-12;yy+=38)for(let xx=p.x+18;xx<p.x+b.w-10;xx+=34){ctx.fillStyle=((xx+yy)%3===0)?'rgba(255,211,125,.48)':'rgba(100,170,180,.42)';ctx.fillRect(xx,yy,19,20);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(xx,yy,19,3)}
+ if(b.store){ctx.fillStyle=b.store==='bank'?'#243d4a':'#7e3f51';ctx.fillRect(p.x,p.y+b.h*.55,b.w,55);ctx.fillStyle='#b9edf0';ctx.fillRect(p.x+12,p.y+b.h*.58,b.w-24,34);ctx.fillStyle='rgba(255,255,220,.28)';ctx.fillRect(p.x+18,p.y+b.h*.60,b.w*.38,24);ctx.fillStyle='#fff';ctx.font='900 16px Arial';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=5;ctx.fillText(b.name,p.x+b.w/2,p.y+b.h*.78);ctx.shadowBlur=0}
 }
 function drawPalm(p){let s=worldToScreen(p.x,p.y);if(s.x<-40||s.x>W+40||s.y<-40||s.y>H+40)return;ctx.fillStyle='#6e4a2c';ctx.fillRect(s.x-3,s.y,s=3,24);ctx.fillStyle='#278552';ctx.beginPath();ctx.ellipse(s.x,s.y-2,22,7,.2,0,Math.PI*2);ctx.ellipse(s.x,s.y-2,22,7,1.7,0,Math.PI*2);ctx.ellipse(s.x,s.y-2,22,7,3.1,0,Math.PI*2);ctx.fill()}
 function drawCar(c){let p=worldToScreen(c.x,c.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(c.a);ctx.fillStyle='#1118';ctx.fillRect(-19,-12,44,28);ctx.fillStyle=c.c;ctx.fillRect(-22,-12,44,24);ctx.fillStyle='#1d3541';ctx.fillRect(-10,-10,20,20);ctx.fillStyle='#111';ctx.fillRect(-15,-14,7,4);ctx.fillRect(9,-14,7,4);ctx.fillRect(-15,10,7,4);ctx.fillRect(9,10,7,4);ctx.restore()}
@@ -68,7 +80,13 @@ function update(){time+=.016;let dx=0,dy=0;if(keys.w||keys.arrowup)dy-=1;if(keys
  let b=nearestStore();let pr=document.getElementById('prompt');if(b&&!pr.classList.contains('show')){pr.textContent='E — '+(b.store==='shop'?'Ограбить магазин':'Открыть сейф банка');pr.classList.add('show')}else if(!b&&!toastTimer){pr.classList.remove('show')}
  let zone='Ocean Drive';if(player.y<600)zone='Palm Beach';else if(player.x>1800)zone='Neon Marina';else if(player.y>1700)zone='South Docks';document.getElementById('zoneName').textContent=zone;
 }
-function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(-camX,-camY);drawRoads();buildings.forEach(drawBuilding);palms.forEach(drawPalm);cars.forEach(drawCar);drawPlayer();ctx.restore();drawMap()}
+function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(-camX,-camY);drawRoads();buildings.forEach(drawBuilding);palms.forEach(drawPalm);cars.forEach(drawCar);drawPlayer();ctx.restore();
+ // cinematic tropical grade, soft vignette and sun glow
+ ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle='rgba(246,185,105,.10)';ctx.fillRect(0,0,W,H);ctx.restore();
+ let vignette=ctx.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.18,W*.5,H*.48,Math.max(W,H)*.72);vignette.addColorStop(0,'rgba(6,20,30,0)');vignette.addColorStop(.72,'rgba(5,18,28,.12)');vignette.addColorStop(1,'rgba(2,10,18,.48)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ let sun=ctx.createRadialGradient(W*.86,H*.10,0,W*.86,H*.10,W*.12);sun.addColorStop(0,'rgba(255,246,183,.32)');sun.addColorStop(.35,'rgba(255,213,120,.10)');sun.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=sun;ctx.fillRect(0,0,W,H);
+ drawMap()
+}
 function drawMap(){mctx.clearRect(0,0,340,340);mctx.fillStyle='#2d6c72';mctx.fillRect(0,0,340,340);mctx.strokeStyle='#2b3032';mctx.lineWidth=18;for(let x=15;x<340;x+=48){mctx.beginPath();mctx.moveTo(x,0);mctx.lineTo(x,340);mctx.stroke()}for(let y=15;y<340;y+=48){mctx.beginPath();mctx.moveTo(0,y);mctx.lineTo(340,y);mctx.stroke()}let px=player.x/world.w*340,py=player.y/world.h*340;mctx.fillStyle='#ffd34d';mctx.beginPath();mctx.arc(px,py,9,0,7);mctx.fill();mctx.strokeStyle='#fff';mctx.lineWidth=3;mctx.beginPath();mctx.moveTo(px,py);mctx.lineTo(px+Math.sin(player.a)*20,py-Math.cos(player.a)*20);mctx.stroke()}
 function loop(){update();draw();requestAnimationFrame(loop)}loop();
 // touch controls
