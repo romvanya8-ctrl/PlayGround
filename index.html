@@ -1,97 +1,15 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>Vice Heights</title>
-<style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#07111a;font-family:Arial,system-ui;color:#fff}canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 3px #000}
-#topbar{position:absolute;top:20px;left:24px;display:flex;gap:10px}.pill{background:linear-gradient(135deg,rgba(7,14,24,.86),rgba(20,43,61,.78));border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:9px 13px;backdrop-filter:blur(10px);font-weight:900;font-size:13px}.money{color:#74f4a8}.wanted{margin-left:2px}.star{color:#657080;font-size:20px}.star.on{color:#ffd45e;text-shadow:0 0 10px #d99b32}
-#minimap{position:absolute;right:25px;top:25px;width:170px;height:170px;border-radius:50%;overflow:hidden;border:4px solid rgba(255,255,255,.18);background:#163a4c;box-shadow:0 12px 35px #0009}#mapCanvas{width:100%;height:100%}
-#zone{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);text-align:center}.zone-name{font-size:15px;font-weight:950;letter-spacing:3px;text-transform:uppercase;color:#fff}.district{font-size:11px;letter-spacing:2px;color:#bad1d8;margin-top:4px}
-#prompt{position:absolute;left:50%;bottom:75px;transform:translateX(-50%) scale(.95);padding:11px 16px;border:1px solid rgba(255,255,255,.25);border-radius:11px;background:rgba(8,16,24,.88);font-weight:900;opacity:0;transition:.18s}#prompt.show{opacity:1;transform:translateX(-50%) scale(1)}
-#mission{position:absolute;left:24px;bottom:30px;width:280px;border-left:3px solid #4ee89a;padding:8px 12px;background:linear-gradient(90deg,rgba(5,14,21,.82),transparent)}#mission h3{font-size:11px;color:#61f0a3;margin:0 0 6px;text-transform:uppercase;letter-spacing:2px}#mission p{margin:0;font-size:14px;font-weight:800}
-#phone{position:absolute;right:25px;bottom:25px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f1c15a,#d07b39);border:3px solid rgba(255,255,255,.8);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 22px #0009}
-#controls{position:absolute;left:50%;top:22px;transform:translateX(-50%);font-size:11px;color:#b4c8ce;background:rgba(4,12,18,.55);padding:7px 12px;border-radius:20px}
-#touch{display:none;position:absolute;inset:0}.touchstick{position:absolute;width:150px;height:150px;border-radius:50%;border:2px solid #ffffff30;background:#06121955;bottom:25px;left:20px}.knob{position:absolute;width:62px;height:62px;border-radius:50%;background:#dbeef080;border:2px solid #fff6;left:44px;top:44px}.touchbtn{position:absolute;width:78px;height:78px;border-radius:50%;right:24px;bottom:38px;background:#e4b34fc9;border:3px solid #fff8;font-size:14px;font-weight:900;display:grid;place-items:center}
-@media(max-width:800px),(pointer:coarse){#controls{display:none}#minimap{width:130px;height:130px;right:13px;top:13px}#touch{display:block}#mission{bottom:18px;left:15px;width:210px}#phone{display:none}#topbar{top:15px;left:14px}.pill{padding:7px 9px;font-size:11px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vice District</title>
+  <style>
+    html,body,#app{width:100%;height:100%;margin:0;overflow:hidden;background:#7bb7cb;font-family:Arial,Helvetica,sans-serif;user-select:none}
+    canvas{display:block}.hud{position:absolute;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #000}.top{position:absolute;top:20px;left:24px}.brand{font-size:28px;font-style:italic;font-weight:900;letter-spacing:-2px}.brand span{color:#ffcf50}.loc{font-size:11px;color:#ffe3a6;margin-top:-2px}.stats{position:absolute;right:24px;top:18px;text-align:right}.cash{font-size:28px;font-weight:900;color:#72dc91}.wanted{margin-top:5px;font-size:20px;color:#ffd1d1}.wanted i{display:inline-block;width:18px;height:18px;margin-left:3px;border-radius:50%;border:2px solid #fff;background:transparent}.wanted i.on{background:#f6cb48;border-color:#f6cb48}.mission{position:absolute;left:24px;bottom:30px;width:310px;padding:13px 16px;background:linear-gradient(90deg,rgba(7,23,40,.86),rgba(7,23,40,.45));border-left:3px solid #f2cb67}.mission b{display:block;color:#f2cb67;font-size:12px;margin-bottom:5px}.mission span{font-size:13px}.crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid rgba(255,255,255,.8);transform:translate(-50%,-50%) rotate(45deg);opacity:.7}.prompt{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);padding:10px 16px;border-radius:3px;background:rgba(8,19,33,.9);font-weight:bold;display:none}.prompt.show{display:block}.key{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border:1px solid white;border-radius:3px;background:#fff;color:#172334}.controls{position:absolute;right:24px;bottom:25px;text-align:right;font-size:11px;line-height:20px;opacity:.8}.controls span{color:#ffdf86}.touch{display:none}.joystick{position:absolute;left:28px;bottom:35px;width:94px;height:94px;border:2px solid rgba(255,255,255,.35);border-radius:50%;pointer-events:auto}.stick{position:absolute;width:46px;height:46px;left:22px;top:22px;border-radius:50%;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.5)}.action{position:absolute;right:28px;bottom:36px;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(242,203,103,.25);display:grid;place-items:center;font-weight:bold;pointer-events:auto}.loading{position:absolute;inset:0;display:grid;place-items:center;background:#10283a;color:white;z-index:5}.loading.done{display:none}@media(max-width:800px),(pointer:coarse){.controls{display:none}.touch{display:block}.top{top:12px;left:14px}.brand{font-size:21px}.stats{top:10px;right:14px}.cash{font-size:21px}.mission{left:12px;bottom:128px;width:min(280px,65vw);font-size:11px}.mission span{font-size:11px}}
+  </style>
+  <script type="module" crossorigin src="/assets/index-BJRb1zfB.js"></script>
 </head>
-<body>
-<canvas id="game"></canvas>
-<div id="hud"><div id="topbar"><div class="pill money" id="cash">$ 12,450</div><div class="pill wanted" id="wanted"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div></div><div id="controls">WASD — ходить · SHIFT — бежать · E — действие · Мышь — смотреть</div><div id="minimap"><canvas id="mapCanvas" width="340" height="340"></canvas></div><div id="mission"><h3>Активная миссия</h3><p id="missionText">Доберись до магазина Ocean</p></div><div id="zone"><div class="zone-name" id="zoneName">Ocean Drive</div><div class="district">VICE HEIGHTS</div></div><div id="prompt"></div><div id="phone">☎</div><div id="touch"><div class="touchstick" id="stick"><div class="knob" id="knob"></div></div><div class="touchbtn" id="action">ДЕЙСТВ.</div></div></div>
-<script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const map=document.getElementById('mapCanvas'),mctx=map.getContext('2d');
-let W,H,camX=0,camY=0,time=0,cash=12450,heat=0,mission='store';
-const world={w:2600,h:2200};const keys={};let pointer={x:0,y:0,down:false};
-const player={x:1300,y:1450,r:14,a:0,speed:2.1};
-const buildings=[];const cars=[];const trees=[];const palms=[];const lights=[];
-// procedural city blocks
-for(let y=120;y<world.h;y+=360)for(let x=110;x<world.w;x+=360){
- if(Math.random()<.2){trees.push({x:x+Math.random()*300,y:y+Math.random()*300,s:18+Math.random()*12});continue}
- const bw=210+Math.random()*40,bh=230+Math.random()*50;buildings.push({x,y,w:bw,h:bh,c:['#e7d69e','#b9d1c7','#d0a48a','#92aeb8','#dfc4ae'][Math.floor(Math.random()*5)],hgt:50+Math.random()*170,roof:Math.random()<.35});
-}
-// make named storefronts and bank
-buildings.push({x:1060,y:1180,w:260,h:150,c:'#d69aa1',hgt:75,store:'shop',name:'OCEAN SHOP'},{x:1660,y:1180,w:300,h:190,c:'#667a82',hgt:100,store:'bank',name:'VICE BANK'});
-for(let i=0;i<18;i++)cars.push({x:200+Math.random()*2200,y:180+Math.random()*1850,a:Math.random()>.5?0:Math.PI/2,c:['#efb84b','#d84d52','#54bda9','#d9e3e8','#2b66a4'][i%5],moving:Math.random()<.35,s:0.35+Math.random()*.55});
-for(let i=0;i<45;i++)palms.push({x:Math.random()*world.w,y:Math.random()*world.h,s:22+Math.random()*16});
-for(let i=0;i<32;i++)lights.push({x:100+(i%8)*310,y:250+Math.floor(i/8)*420});
-function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight}addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')act()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-canvas.addEventListener('mousemove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.down=true});canvas.addEventListener('mouseleave',()=>pointer.down=false);canvas.addEventListener('touchstart',e=>{e.preventTouch;}, {passive:false});
-function worldToScreen(x,y){return{x:x-camX,y:y-camY}}
-function drawRoads(){
- const sky=ctx.createLinearGradient(0,0,0,world.h);sky.addColorStop(0,'#8ce0df');sky.addColorStop(.55,'#61b0a5');sky.addColorStop(1,'#315c43');ctx.fillStyle=sky;ctx.fillRect(0,0,world.w,world.h);
- // ocean edge and coastal glow
- let ocean=ctx.createLinearGradient(0,0,90,0);ocean.addColorStop(0,'#137fa0');ocean.addColorStop(.75,'#35a9b7');ocean.addColorStop(1,'#72d5ce');ctx.fillStyle=ocean;ctx.fillRect(0,0,90,world.h);ctx.fillStyle='#c8fff1';ctx.globalAlpha=.38;ctx.fillRect(84,0,7,world.h);ctx.globalAlpha=1;
- ctx.fillStyle='#242a2d';for(let x=80;x<world.w;x+=360)ctx.fillRect(x,0,150,world.h);for(let y=100;y<world.h;y+=360)ctx.fillRect(0,y,world.w,150);
- // asphalt texture and light
- ctx.globalAlpha=.12;ctx.fillStyle='#b9c6c5';for(let i=0;i<1800;i++){let x=(i*73)%world.w,y=(i*137)%world.h;ctx.fillRect(x,y,1+((i%3)),1)}ctx.globalAlpha=1;
- ctx.fillStyle='#d9c56f';ctx.globalAlpha=.42;for(let x=80;x<world.w;x+=360){for(let y=0;y<world.h;y+=42)ctx.fillRect(x+72,y,5,20)}for(let y=100;y<world.h;y+=360){for(let x=0;x<world.w;x+=42)ctx.fillRect(x,y+72,20,5)}ctx.globalAlpha=1;
- ctx.fillStyle='#dde4df';ctx.globalAlpha=.82;for(let x=80;x<world.w;x+=360)for(let y=100;y<world.h;y+=360){for(let i=0;i<5;i++)ctx.fillRect(x-4+i*14,y+145,8,26)}ctx.globalAlpha=1;
- // sunlight pools
- ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.09;ctx.fillStyle='#fff5c4';ctx.fillRect(650,0,420,world.h);ctx.restore();
-}
-function shadow(x,y,w,h){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+w*.55,y+h*.72,w*.55,h*.42,0,0,Math.PI*2);ctx.fill()}
-function drawBuilding(b){let p=worldToScreen(b.x,b.y);if(p.x>W+300||p.y>H+300||p.x+b.w<-300||p.y+b.h<-300)return;
- // soft contact shadow
- ctx.fillStyle='rgba(4,18,24,.28)';ctx.beginPath();ctx.ellipse(p.x+b.w*.58,p.y+b.h+12,b.w*.58,30,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='rgba(0,0,0,.30)';ctx.fillRect(p.x+18,p.y+20,b.w,b.h);
- let wall=ctx.createLinearGradient(p.x,p.y,p.x+b.w,p.y+b.h);wall.addColorStop(0,b.c);wall.addColorStop(.55,'#c8d1c7');wall.addColorStop(1,'#7d9698');ctx.fillStyle=wall;ctx.fillRect(p.x,p.y,b.w,b.h);
- // warm sun edge and cool shadow side
- ctx.fillStyle='rgba(255,238,174,.38)';ctx.fillRect(p.x,p.y,b.w,8);ctx.fillStyle='rgba(20,54,65,.18)';ctx.fillRect(p.x+b.w-16,p.y,16,b.h);
- ctx.fillStyle='#4c6570';ctx.fillRect(p.x,p.y,b.w,12);
- ctx.fillStyle='rgba(255,255,255,.22)';for(let yy=p.y+30;yy<p.y+b.h-12;yy+=38)for(let xx=p.x+18;xx<p.x+b.w-10;xx+=34){ctx.fillStyle=((xx+yy)%3===0)?'rgba(255,211,125,.48)':'rgba(100,170,180,.42)';ctx.fillRect(xx,yy,19,20);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(xx,yy,19,3)}
- if(b.store){ctx.fillStyle=b.store==='bank'?'#243d4a':'#7e3f51';ctx.fillRect(p.x,p.y+b.h*.55,b.w,55);ctx.fillStyle='#b9edf0';ctx.fillRect(p.x+12,p.y+b.h*.58,b.w-24,34);ctx.fillStyle='rgba(255,255,220,.28)';ctx.fillRect(p.x+18,p.y+b.h*.60,b.w*.38,24);ctx.fillStyle='#fff';ctx.font='900 16px Arial';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=5;ctx.fillText(b.name,p.x+b.w/2,p.y+b.h*.78);ctx.shadowBlur=0}
-}
-function drawPalm(p){let s=worldToScreen(p.x,p.y);if(s.x<-40||s.x>W+40||s.y<-40||s.y>H+40)return;ctx.fillStyle='#6e4a2c';ctx.fillRect(s.x-3,s.y,s=3,24);ctx.fillStyle='#278552';ctx.beginPath();ctx.ellipse(s.x,s.y-2,22,7,.2,0,Math.PI*2);ctx.ellipse(s.x,s.y-2,22,7,1.7,0,Math.PI*2);ctx.ellipse(s.x,s.y-2,22,7,3.1,0,Math.PI*2);ctx.fill()}
-function drawCar(c){let p=worldToScreen(c.x,c.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(c.a);ctx.fillStyle='#1118';ctx.fillRect(-19,-12,44,28);ctx.fillStyle=c.c;ctx.fillRect(-22,-12,44,24);ctx.fillStyle='#1d3541';ctx.fillRect(-10,-10,20,20);ctx.fillStyle='#111';ctx.fillRect(-15,-14,7,4);ctx.fillRect(9,-14,7,4);ctx.fillRect(-15,10,7,4);ctx.fillRect(9,10,7,4);ctx.restore()}
-function drawPlayer(){let p=worldToScreen(player.x,player.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(player.a);ctx.fillStyle='#7b3f27';ctx.beginPath();ctx.ellipse(0,8,14,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#15191d';ctx.beginPath();ctx.arc(0,1,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#2fa0aa';ctx.fillRect(-8,-8,16,17);ctx.fillStyle='#c78e63';ctx.beginPath();ctx.arc(0,-10,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5a3427';ctx.beginPath();ctx.arc(0,-13,7,Math.PI,Math.PI*2);ctx.fill();ctx.restore()}
-function nearestStore(){let arr=buildings.filter(b=>b.store);let n=null,d=1e9;for(const b of arr){let cx=b.x+b.w/2,cy=b.y+b.h/2,dist=Math.hypot(player.x-cx,player.y-cy);if(dist<d){d=dist;n=b}}return d<190?n:null}
-function act(){let b=nearestStore();if(!b)return;if(b.store==='shop'){cash+=850;heat=Math.min(5,heat+1);mission='bank';document.getElementByText=document;document.getElementById('missionText').textContent='Выход у банка — забрать крупный кейс';toast('Магазин ограблен +$850')}else{cash+=5000;heat=Math.min(5,heat+2);mission='done';document.getElementById('missionText').textContent='Сбеги от зоны поиска — миссия выполнена';toast('Банк взломан +$5,000')}document.getElementById('cash').textContent='$ '+cash.toLocaleString('en-US');updateWanted()}
-function updateWanted(){let stars=document.querySelectorAll('.star');stars.forEach((s,i)=>s.classList.toggle('on',i<heat))}
-let toastTimer;function toast(text){let pr=document.getElementById('prompt');pr.textContent=text;pr.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>pr.classList.remove('show'),1800)}
-function update(){time+=.016;let dx=0,dy=0;if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;
- if(touchVector.x||touchVector.y){dx=touchVector.x;dy=touchVector.y}
- if(dx||dy){let len=Math.hypot(dx,dy);dx/=len;dy/=len;let sp=keys.shift?4.2:2.25;player.x+=dx*sp;player.y+=dy*sp;player.a=Math.atan2(dy,dx)+Math.PI/2}
- player.x=Math.max(100,Math.min(world.w-30,player.x));player.y=Math.max(30,Math.min(world.h-30,player.y));
- camX+=(player.x-W*.48-camX)*.09;camY+=(player.y-H*.56-camY)*.09;camX=Math.max(0,Math.min(world.w-W,camX));camY=Math.max(0,Math.min(world.h-H,camY));
- cars.forEach((c,i)=>{if(c.moving){c.x+=Math.cos(c.a)*c.s;if(c.x<-30)c.x=world.w+30;if(c.x>world.w+30)c.x=-30}});
- let b=nearestStore();let pr=document.getElementById('prompt');if(b&&!pr.classList.contains('show')){pr.textContent='E — '+(b.store==='shop'?'Ограбить магазин':'Открыть сейф банка');pr.classList.add('show')}else if(!b&&!toastTimer){pr.classList.remove('show')}
- let zone='Ocean Drive';if(player.y<600)zone='Palm Beach';else if(player.x>1800)zone='Neon Marina';else if(player.y>1700)zone='South Docks';document.getElementById('zoneName').textContent=zone;
-}
-function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(-camX,-camY);drawRoads();buildings.forEach(drawBuilding);palms.forEach(drawPalm);cars.forEach(drawCar);drawPlayer();ctx.restore();
- // cinematic tropical grade, soft vignette and sun glow
- ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle='rgba(246,185,105,.10)';ctx.fillRect(0,0,W,H);ctx.restore();
- let vignette=ctx.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.18,W*.5,H*.48,Math.max(W,H)*.72);vignette.addColorStop(0,'rgba(6,20,30,0)');vignette.addColorStop(.72,'rgba(5,18,28,.12)');vignette.addColorStop(1,'rgba(2,10,18,.48)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
- let sun=ctx.createRadialGradient(W*.86,H*.10,0,W*.86,H*.10,W*.12);sun.addColorStop(0,'rgba(255,246,183,.32)');sun.addColorStop(.35,'rgba(255,213,120,.10)');sun.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=sun;ctx.fillRect(0,0,W,H);
- drawMap()
-}
-function drawMap(){mctx.clearRect(0,0,340,340);mctx.fillStyle='#2d6c72';mctx.fillRect(0,0,340,340);mctx.strokeStyle='#2b3032';mctx.lineWidth=18;for(let x=15;x<340;x+=48){mctx.beginPath();mctx.moveTo(x,0);mctx.lineTo(x,340);mctx.stroke()}for(let y=15;y<340;y+=48){mctx.beginPath();mctx.moveTo(0,y);mctx.lineTo(340,y);mctx.stroke()}let px=player.x/world.w*340,py=player.y/world.h*340;mctx.fillStyle='#ffd34d';mctx.beginPath();mctx.arc(px,py,9,0,7);mctx.fill();mctx.strokeStyle='#fff';mctx.lineWidth=3;mctx.beginPath();mctx.moveTo(px,py);mctx.lineTo(px+Math.sin(player.a)*20,py-Math.cos(player.a)*20);mctx.stroke()}
-function loop(){update();draw();requestAnimationFrame(loop)}loop();
-// touch controls
-const touchVector={x:0,y:0};const stick=document.getElementById('stick'),knob=document.getElementById('knob');let touchId=null;
-stick.addEventListener('touchstart',e=>{touchId=e.changedTouches[0].identifier;e.preventDefault()}, {passive:false});stick.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===touchId){let r=stick.getBoundingRect();let cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=t.clientX-cx,dy=t.clientY-cy,l=Math.hypot(dx,dy),m=44;if(l>m){dx=dx/l*m;dy=dy/l*m}knob.style.transform=`translate(${dx}px,${dy}px)`;touchVector.x=dx/m;touchVector.y=dy/m}e.preventDefault()}, {passive:false});stick.addEventListener('touchend',()=>{touchVector.x=touchVector.y=0;knob.style.transform='';touchId=null});document.getElementById('action').addEventListener('touchstart',e=>{e.preventDefault();act()},{passive:false});
-</script>
-</body>
-</html>
+<body><div id="app"></div><div class="loading" id="loading">Загрузка Vice District…</div>
+<div class="hud"><div class="top"><div class="brand">VICE <span>DISTRICT</span></div><div class="loc">BAYVIEW • 19:42</div></div><div class="stats"><div class="cash" id="cash">$1,250</div><div class="wanted" id="wanted"><i></i><i></i><i></i></div></div><div class="mission"><b>АКТИВНАЯ РАБОТА</b><span id="missionText">Найдите магазин и нажмите E для ограбления</span></div><div class="crosshair"></div><div class="prompt" id="prompt"><span class="key">E</span><span id="promptText">ОГРАБИТЬ</span></div><div class="controls"><div><span>WASD</span> — Двигаться</div><div><span>SHIFT</span> — Бежать</div><div><span>E</span> — Действие</div><div><span>Мышь</span> — Камера</div></div><div class="touch"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="action" id="action">ДЕЙСТВИЕ</div></div></div>
+</body></html>
